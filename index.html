@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXT LEVEL - Darslar paneli</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2 family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: #0b0b0e; color: #ffffff; overflow-x: hidden; }
+        
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 18px 8%; background-color: rgba(11, 11, 14, 0.85); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 1000; border-bottom: 1px solid #1a1a22; }
+        .logo-box { display: flex; align-items: center; gap: 10px; }
+        .logo-icon { width: 36px; height: 36px; background: linear-gradient(135deg, #00d2ff, #0072ff); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #ffffff; }
+        .logo-text { font-size: 18px; font-weight: 700; }
+        .nav-menu { display: flex; list-style: none; gap: 25px; }
+        .nav-menu li a { color: #8e8e93; text-decoration: none; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 10px; transition: all 0.2s; }
+        .nav-menu li a:hover, .nav-menu li a.active { color: #00d2ff; background: rgba(0, 210, 255, 0.05); }
+        .btn-login { background: #1a1a22; color: #ffffff; border: 1px solid #2a2a35; padding: 10px 20px; border-radius: 12px; font-weight: 600; cursor: pointer; }
+
+        .container { padding: 40px 8% 80px; max-width: 1400px; margin: 0 auto; }
+        .payme-hero { background: linear-gradient(135deg, #121218 0%, #161622 100%); border: 1px solid #222232; border-radius: 24px; padding: 40px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        .hero-left h1 { font-size: 36px; font-weight: 700; margin-bottom: 12px; }
+        .hero-left p { color: #8a8a9e; font-size: 16px; }
+
+        .section-title { font-size: 24px; font-weight: 700; margin-bottom: 25px; display: flex; align-items: center; gap: 10px; }
+        .courses-list { display: flex; flex-direction: column; gap: 20px; }
+        .course-row { background: #14141c; border: 1px solid #1f1f2b; border-radius: 20px; padding: 18px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+        .course-main { display: flex; align-items: center; gap: 24px; flex-grow: 1; }
+        
+        .video-preview-box { width: 220px; height: 124px; border-radius: 12px; overflow: hidden; position: relative; background: #000; box-shadow: 0 8px 20px rgba(0,0,0,0.4); cursor: pointer; flex-shrink: 0; }
+        .video-preview-box img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+        .video-preview-box::after { content: '\f144'; font-family: 'Font Awesome 6 Free'; font-weight: 900; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 40px; color: rgba(255, 255, 255, 0.85); text-shadow: 0 4px 12px rgba(0,0,0,0.6); }
+        .course-row:hover .video-preview-box img { transform: scale(1.05); }
+        .course-row:hover .video-preview-box::after { color: #00d2ff; }
+
+        .course-meta h3 { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+        .course-meta p { color: #8a8a9e; font-size: 14px; line-height: 1.4; }
+        
+        .btn-action-payme { background: #1a1a24; color: #00d2ff; border: 1px solid #252535; padding: 12px 24px; border-radius: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+        .course-row:hover .btn-action-payme { background: #00d2ff; color: #000000; border-color: #00d2ff; }
+
+        /* TEATRAL OYNA (MODAL) */
+        .video-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(3, 3, 5, 0.95); backdrop-filter: blur(12px); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .video-modal.active { opacity: 1; pointer-events: auto; }
+        .close-modal { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #ffffff; font-size: 15px; font-weight: 700; padding: 12px 26px; border-radius: 30px; cursor: pointer; display: flex; align-items: center; gap: 10px; margin-bottom: 25px; }
+        .close-modal i { color: #ff4d4d; }
+        .close-modal:hover { background: #ff4d4d; color: #fff; border-color: #ff4d4d; }
+        .close-modal:hover i { color: #fff; }
+        .modal-content { width: 90%; max-width: 900px; aspect-ratio: 16/9; background: #000; border: 1px solid #222232; border-radius: 20px; overflow: hidden; box-shadow: 0 30px 70px rgba(0,0,0,0.8); }
+        .modal-content iframe { width: 100%; height: 100%; border: none; }
+
+        footer { background: #0b0b0e; padding: 30px 8%; border-top: 1px solid #1a1a22; text-align: center; color: #555566; font-size: 14px; }
+        @media (max-width: 768px) { .course-row { flex-direction: column; } .video-preview-box { width: 100%; height: 160px; } }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo-box">
+            <div class="logo-icon"><i class="fa-solid fa-wallet"></i></div>
+            <div class="logo-text">NEXT LEVEL</div>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="index.html" class="active"><i class="fa-solid fa-house"></i>Darslar</a></li>
+            <li><a href="mahalla.html"><i class="fa-solid fa-images"></i>Mahalla rasmlari</a></li>
+            <li><a href="yordam.html"><i class="fa-solid fa-circle-info"></i>Yordam</a></li>
+        </ul>
+        <button class="btn-login">Kirish</button>
+    </nav>
+
+    <div class="container">
+        <div class="payme-hero">
+            <div class="hero-left">
+                <h1>Premium Raqamli Portal</h1>
+                <p>O'zingizga qulay darslikni tanlang va professional pleerda tomosha qiling.</p>
+            </div>
+        </div>
+
+        <h2 class="section-title"><i class="fa-solid fa-graduation-cap" style="color: #00d2ff;"></i> Mavjud Onlayn Darsliklar</h2>
+        
+        <div class="courses-list">
+            <!-- 1-Kurs -->
+            <div class="course-row">
+                <div class="course-main">
+                    <div class="video-preview-box" onclick="openVideo('https://www.youtube.com/embed/dQw4w9WgXcQ')">
+                        <img src="https://img.youtube.com/vi/dQw4w9WgXcQ/maxresdefault.jpg" alt="Cover">
+                    </div>
+                    <div class="course-meta">
+                        <h3>Raqamli Marketing va Target darslari</h3>
+                        <p>Ijtimoiy tarmoqlarda to'g'ri reklama sozlamalari va auditoriya bilan ishlash darsligi.</p>
+                    </div>
+                </div>
+                <button class="btn-action-payme" onclick="openVideo('https://www.youtube.com/embed/dQw4w9WgXcQ')">Darsni ko'rish</button>
+            </div>
+
+            <!-- 2-Kurs -->
+            <div class="course-row">
+                <div class="course-main">
+                    <div class="video-preview-box" onclick="openVideo('https://www.youtube.com/embed/9bZkp7q19f0')">
+                        <img src="https://img.youtube.com/vi/9bZkp7q19f0/maxresdefault.jpg" alt="Cover">
+                    </div>
+                    <div class="course-meta">
+                        <h3>Zamonaviy UI/UX jozibador interfeyslar</h3>
+                        <p>Figma dasturida daxshatli va mukammal veb-sayt dizaynlarini noldan chizish qo'llanmasi.</p>
+                    </div>
+                </div>
+                <button class="btn-action-payme" onclick="openVideo('https://www.youtube.com/embed/9bZkp7q19f0')">Darsni ko'rish</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="video-modal" id="videoModal">
+        <button class="close-modal" onclick="closeVideo()"><i class="fa-solid fa-circle-xmark"></i> Oynani Yopish</button>
+        <div class="modal-content"><iframe id="modalIframe" src="" allowfullscreen allow="autoplay"></iframe></div>
+    </div>
+
+    <footer>&copy; 2026 NEXT LEVEL Portal. Barcha huquqlar himoyalangan.</footer>
+
+    <script>
+        const modal = document.getElementById('videoModal');
+        const iframe = document.getElementById('modalIframe');
+        function openVideo(url) { iframe.src = url + "?autoplay=1"; modal.classList.add('active'); document.body.style.overflow = 'hidden'; }
+        function closeVideo() { modal.classList.remove('active'); iframe.src = ""; document.body.style.overflow = 'auto'; }
+        modal.addEventListener('click', (e) => { if(e.target === modal) closeVideo(); });
+    </script>
+</body>
+</html>
